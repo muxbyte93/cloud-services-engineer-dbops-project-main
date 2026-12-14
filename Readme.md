@@ -1,3 +1,36 @@
+# Database Operations
+
+[![Portfolio CI](https://github.com/muxbyte93/cloud-services-engineer-dbops-project-main/actions/workflows/portfolio-ci.yml/badge.svg?branch=main)](https://github.com/muxbyte93/cloud-services-engineer-dbops-project-main/actions/workflows/portfolio-ci.yml)
+
+PostgreSQL schema, data and index migration exercises with Flyway and Docker Compose.
+
+**Stack:** SQL · PostgreSQL 16 · Flyway · Docker Compose
+
+[Portfolio](https://github.com/muxbyte93/muxbyte93) · [CI checks](https://github.com/muxbyte93/cloud-services-engineer-dbops-project-main/actions/workflows/portfolio-ci.yml)
+
+## Architecture
+
+~~~mermaid
+flowchart LR
+    Migrations[Versioned SQL] --> DB[(PostgreSQL)] --> Indexes[Indexes and data]
+~~~
+
+## Build and verification
+
+The separate Portfolio CI workflow uses GitHub-hosted runners, read-only repository permissions and no deployment credentials.
+
+
+The CI migration job starts a temporary PostgreSQL 16 instance, applies the versioned SQL and checks the resulting tables. Do not execute migration files against an existing database merely to view this portfolio.
+
+## Scope and known limitations
+
+CI executes the four checked-in SQL migration files in order against disposable PostgreSQL 16 and checks the resulting tables and indexes. This verifies SQL execution, not the complete historical Flyway deployment workflow.
+
+## Original project notes
+
+<details>
+<summary>Detailed reference documentation (preserved)</summary>
+
 
 -- создаём основную базу, с которой будем работать
 ```sql
@@ -45,3 +78,5 @@ GROUP BY
 ORDER BY
   o.date_created;
 ```
+
+</details>

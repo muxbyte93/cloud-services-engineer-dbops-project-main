@@ -1,0 +1,50 @@
+name: Portfolio CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: ci_user
+          POSTGRES_PASSWORD: ci-only-demo
+          POSTGRES_DB: portfolio_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U ci_user -d portfolio_ci"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    env:
+      PGHOST: 127.0.0.1
+      PGPORT: 5432
+      PGUSER: ci_user
+      PGPASSWORD: ci-only-demo
+      PGDATABASE: portfolio_ci
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Run migrations against disposable database
+        run: |
+          set -euo pipefail
+          for migration in migrations/V*.sql; do
+            psql -v ON_ERROR_STOP=1 -f "$migration"
+          done
+          psql -v ON_ERROR_STOP=1 -c "SELECT count(*) FROM product;"
+          psql -v ON_ERROR_STOP=1 -c "SELECT count(*) FROM orders;"
+          psql -v ON_ERROR_STOP=1 -c "SELECT count(*) FROM order_product;"
+          psql -v ON_ERROR_STOP=1 -c "SELECT indexname FROM pg_indexes WHERE schemaname = 'public' ORDER BY indexname;"
